@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☕ Corner 72 Caffe · مێنۆ</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
+        body{background:#0a0a0a;color:#fff;line-height:1.6;min-height:100vh;padding-bottom:80px}
+        .header{background:linear-gradient(180deg,#1a0000,#0d0000);padding:25px 15px;text-align:center;border-bottom:3px solid #e50914;position:relative}
+        .header h1{font-size:3rem;font-weight:900;color:#e50914;text-shadow:0 0 30px rgba(229,9,20,.5)}
+        .header .subtitle{color:#ffb703;font-weight:700;font-size:1.3rem}
+        .header .location{color:#ccc;font-size:.9rem;margin-top:8px}
+        .header .designer{color:#ffb703;font-size:.8rem;margin-top:5px}
+        .admin-btn{position:absolute;top:15px;left:15px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 18px;border-radius:25px;cursor:pointer;font-weight:700;font-size:.9rem;transition:all .3s;z-index:10}
+        .admin-btn:hover{background:#e50914;border-color:#e50914}
+        .admin-toolbar{background:#111;border-bottom:2px solid #e50914;padding:12px 15px;display:none;justify-content:center;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:100}
+        .admin-toolbar.active{display:flex}
+        .btn{background:#e50914;color:#fff;border:none;padding:10px 20px;border-radius:25px;cursor:pointer;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:8px;transition:all .3s;white-space:nowrap}
+        .btn:hover{background:#b20710;transform:translateY(-2px)}
+        .btn-outline{background:0 0;border:2px solid #e50914;color:#e50914}
+        .btn-outline:hover{background:#e50914;color:#fff}
+        .btn-success{background:#28a745}
+        .btn-success:hover{background:#1e7e34}
+        .btn-warning{background:#ffc107;color:#000}
+        .btn-warning:hover{background:#e0a800}
+        .btn-danger{background:#dc3545}
+        .btn-danger:hover{background:#b02a37}
+        
+        .categories{display:flex;overflow-x:auto;gap:10px;padding:15px;background:#0d0d0d;border-bottom:1px solid #222;scrollbar-width:none;-ms-overflow-style:none;flex-wrap:nowrap}
+        .categories::-webkit-scrollbar{display:none}
+        .cat-btn{background:#1a1a1a;color:#aaa;border:2px solid transparent;padding:10px 20px;border-radius:25px;white-space:nowrap;cursor:pointer;font-weight:700;font-size:.85rem;transition:all .3s;flex-shrink:0;display:flex;align-items:center;gap:8px}
+        .cat-btn:hover{border-color:#e50914;color:#fff}
+        .cat-btn.active{background:#e50914;color:#fff;border-color:#e50914}
+        .cat-btn .cat-icon{font-size:1.2rem}
+        .cat-img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid #555}
+        
+        .menu-wrapper{max-width:1400px;margin:20px auto;padding:0 15px}
+        .menu-section{display:none}
+        .menu-section.active{display:block;animation:fadeIn .5s ease}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        
+        .section-title{font-size:2rem;color:#e50914;border-right:5px solid #e50914;padding-right:15px;margin-bottom:20px;font-weight:900;display:flex;align-items:center;gap:15px}
+        .section-title img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #e50914}
+        .section-title i{font-size:2rem;color:#ffb703}
+        
+        .items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:25px}
+        .item-card{background:#111;border-radius:20px;overflow:hidden;border:2px solid #2a2a2a;transition:all .3s}
+        .item-card:hover{border-color:#e50914;transform:translateY(-5px);box-shadow:0 10px 30px rgba(229,9,20,.3)}
+        .img-box{width:100%;height:220px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+        .item-img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+        .item-img:hover{transform:scale(1.05)}
+        .no-img{color:#444;font-size:3rem;display:flex;flex-direction:column;align-items:center;gap:10px}
+        .no-img span{font-size:.8rem;color:#666}
+        .item-details{padding:15px}
+        .item-name{font-size:1.2rem;font-weight:800;margin-bottom:8px}
+        .item-price{font-size:1.3rem;font-weight:900;color:#ffb703;display:flex;align-items:center;gap:5px}
+        .item-price .currency{font-size:.85rem;color:#aaa;font-weight:600}
+        .item-actions{display:none;margin-top:10px;gap:8px;flex-wrap:wrap}
+        body.admin-mode .item-actions{display:flex}
+        .item-actions .btn-sm{padding:5px 12px;font-size:.75rem;border-radius:15px;border:none;cursor:pointer;font-weight:700;transition:all .3s}
+        .item-actions .btn-sm:hover{transform:scale(1.05)}
+        
+        .modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);z-index:1000;align-items:center;justify-content:center;padding:20px}
+        .modal.active{display:flex}
+        .modal-box{background:#1a1a1a;border:2px solid #e50914;border-radius:20px;padding:30px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;text-align:center;position:relative}
+        .modal-box h3{color:#e50914;margin-bottom:20px;font-size:1.4rem}
+        .modal-box label{display:block;text-align:right;color:#ccc;font-weight:700;margin:12px 0 5px;font-size:.9rem}
+        .modal-box input,.modal-box select{width:100%;padding:12px;background:#000;border:1px solid #333;color:#fff;border-radius:10px;font-size:.9rem;font-family:'Cairo',sans-serif}
+        .modal-box input:focus,.modal-box select:focus{border-color:#e50914;outline:none}
+        .modal-box .btn{width:100%;justify-content:center;margin-top:15px}
+        .close-btn{position:absolute;top:12px;right:18px;color:#aaa;cursor:pointer;font-size:1.8rem;transition:color .3s;z-index:10;background:0 0;border:none}
+        .close-btn:hover{color:#e50914}
+        .modal-row{display:flex;gap:10px}
+        .modal-row>*{flex:1}
+        
+        .toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#28a745;color:#fff;padding:12px 25px;border-radius:30px;font-weight:800;display:none;z-index:2000;box-shadow:0 5px 20px rgba(0,0,0,.5);max-width:90%}
+        .toast.show{display:block;animation:slideUp .3s ease}
+        .toast.error{background:#dc3545}
+        @keyframes slideUp{from{transform:translate(-50%,50px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+        
+        .help-text{font-size:.8rem;color:#666;margin-top:5px;text-align:right}
+        
+        @media(max-width:768px){.header h1{font-size:2.2rem}.items-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.admin-toolbar{flex-direction:column;align-items:center}.cat-btn{font-size:.75rem;padding:8px 14px}.modal-box{padding:20px}.modal-row{flex-direction:column}}
+        @media(max-width:480px){.items-grid{grid-template-columns:1fr}.img-box{height:180px}}
+        
+        ::-webkit-scrollbar{width:8px}
+        ::-webkit-scrollbar-track{background:#1a1a1a}
+        ::-webkit-scrollbar-thumb{background:#e50914;border-radius:4px}
+        ::-webkit-scrollbar-thumb:hover{background:#b20710}
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <button class="admin-btn" id="adminToggle" onclick="handleAdminToggle()">
+        <i class="fas fa-lock"></i> ئەدمین
+    </button>
+    <h1>☕ Corner 72</h1>
+    <div class="subtitle">Caffe</div>
+    <div class="location">
+        <i class="fas fa-map-marker-alt"></i> 
+        چەمچەماڵ - بەرامبەر نەخۆشخانەی شەهید پێشڕەو
+    </div>
+    <div class="designer">Designed by ham4_fitness</div>
+</div>
+
+<div class="admin-toolbar" id="adminToolbar">
+    <button class="btn btn-success" onclick="showAddItemModal()">
+        <i class="fas fa-plus"></i> زیادکردنی ئایتم
+    </button>
+    <button class="btn btn-warning" onclick="showAddCategoryModal()">
+        <i class="fas fa-folder-plus"></i> زیادکردنی پۆل
+    </button>
+    <button class="btn btn-outline" onclick="showMenuQR()">
+        <i class="fas fa-qrcode"></i> QR
+    </button>
+    <button class="btn btn-outline" onclick="copyShareLink()">
+        <i class="fas fa-share-alt"></i> هاوبەشیکردن
+    </button>
+    <button class="btn btn-danger" onclick="resetMenu()">
+        <i class="fas fa-trash"></i> ڕێسێت
+    </button>
+</div>
+
+<div class="categories" id="categoryNav"></div>
+<div class="menu-wrapper" id="menuContent"></div>
+
+<!-- ADD ITEM MODAL -->
+<div class="modal" id="addItemModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal('addItemModal')">&times;</button>
+        <h3><i class="fas fa-plus-circle"></i> زیادکردنی ئایتم</h3>
+        <label>پۆل</label>
+        <select id="itemCategory"></select>
+        <label>ناوی ئایتم</label>
+        <input type="text" id="itemName" placeholder="ناوی ئایتم...">
+        <label>نرخ (د.ع)</label>
+        <input type="text" id="itemPrice" placeholder="بۆ نموونە: 3,000">
+        <label>لینکی وێنە (لە GitHub)</label>
+        <input type="text" id="itemImage" placeholder="تەنها ناوی وێنەکە بنووسە، وەک: crep-sada.jpg">
+        <div class="help-text">💡 تەنها ناوی وێنەکە بنووسە، من خۆم لینک دروست دەکەم</div>
+        <button class="btn btn-success" onclick="addItem()"><i class="fas fa-save"></i> زیادکردن</button>
+    </div>
+</div>
+
+<!-- ADD CATEGORY MODAL -->
+<div class="modal" id="addCategoryModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal('addCategoryModal')">&times;</button>
+        <h3><i class="fas fa-folder-plus"></i> زیادکردنی پۆل</h3>
+        <label>ناوی پۆل</label>
+        <input type="text" id="categoryName" placeholder="ناوی پۆل...">
+        <label>ئایکۆن (کۆدی Font Awesome)</label>
+        <input type="text" id="categoryIcon" placeholder="fa-utensils">
+        <label>لینکی وێنەی پۆل</label>
+        <input type="text" id="categoryImage" placeholder="تەنها ناوی وێنەکە بنووسە">
+        <button class="btn btn-warning" onclick="addCategory()"><i class="fas fa-save"></i> زیادکردن</button>
+    </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="modal" id="qrModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal('qrModal')">&times;</button>
+        <h3 id="qrTitle">QR Code</h3>
+        <div id="qrDisplay" style="display:flex;justify-content:center;background:#fff;padding:15px;border-radius:10px;margin:10px 0"></div>
+        <input type="text" id="qrLink" readonly style="width:100%;padding:12px;background:#000;border:1px solid #333;color:#fff;border-radius:10px;text-align:center;margin:10px 0">
+        <button class="btn" onclick="copyQRLink()" style="width:100%;justify-content:center"><i class="fas fa-copy"></i> کۆپیکردن</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== کۆنفیگ ====================
+const STORAGE_KEY = 'corner72_menu_data';
+const GITHUB_BASE = 'https://raw.githubusercontent.com/jasper88xx-wq/ham4_fitness-corner72/main/';
+
+// ==================== داتای بنەڕەت - هەموو ئایتمەکان ====================
+const defaultMenu = {
+    "🍽️ خواردن": {
+        icon: "fa-utensils",
+        image: "",
+        items: [
+            // کریپەکان
+            { name: "کریپی سادە", price: "2,000", image: "crep-sada.jpg" },
+            { name: "کریپی مۆز", price: "2,500", image: "crep-moz.jpg" },
+            { name: "کریپی شلک", price: "2,500", image: "crep-shlk.jpg" },
+            { name: "کریپی ئۆریۆ", price: "3,000", image: "crep-oreo.jpg" },
+            { name: "کریپی لۆتۆس", price: "3,000", image: "crep-lotous.jpg" },
+            { name: "کریپی کیت کات", price: "3,000", image: "crep-kitkat.jpg" },
+            { name: "کریپی کیندەر", price: "3,000", image: "crep-kinder.jpg" },
+            { name: "کریپی هەڵبژاردە", price: "4,000", image: "crep-hallbzharda.jpg" },
+            { name: "کریپی کۆرنەر", price: "5,000", image: "crep-corner.jpg" },
+            { name: "کریپی سپێسەڵ", price: "6,000", image: "crep-hallbzhardaa.jpg" },
+            { name: "کریپ و مۆهیتۆ", price: "5,000", image: "crep-wmoheto.jpg" },
+            // وافڵ
+            { name: "وافڵی سادە", price: "2,500", image: "wafle-sada.jpg" },
+            { name: "وافڵی مۆز", price: "3,000", image: "wafle-moz.jpg" },
+            { name: "وافڵی شلک", price: "3,000", image: "wafle-shlk.jpg" },
+            { name: "وافڵی ئۆریۆ", price: "3,500", image: "wafle-oreo.jpg" },
+            { name: "وافڵی لۆتۆس", price: "3,500", image: "wafle-lotos.jpg" },
+            { name: "وافڵی کیندەر", price: "3,500", image: "wafle-kinder.jpg" },
+            { name: "وافڵی کیت کات", price: "3,500", image: "wafle-kitkat.jpg" },
+            { name: "وافڵی فستق", price: "4,000", image: "wafle-fstq.jpg" },
+            { name: "وافڵی هەڵبژاردە", price: "4,500", image: "wafle-hallbzharda.jpg" },
+            { name: "وافڵی کۆرنەر", price: "5,500", image: "wafle-corner.jpg" },
+            { name: "وافڵی سپێشەڵ", price: "6,500", image: "wafle-special.jpg" },
+            { name: "وافڵ و مۆهیتۆ", price: "5,000", image: "wafle-mohito.jpg" },
+            // پانکێک
+            { name: "پانکێک سادە", price: "2,500", image: "pancake-sada.jpg" },
+            { name: "پانکێک مۆز", price: "3,000", image: "pancake-moz.jpg" },
+            { name: "پانکێک شلک", price: "3,000", image: "pancake-shlk.jpg" },
+            { name: "پانکێک ئۆریۆ", price: "3,500", image: "pancake-oreo.jpg" },
+            { name: "پانکێک لۆتۆس", price: "3,500", image: "pancake-lotous.jpg" },
+            { name: "پانکێک کیت کات", price: "3,500", image: "pancake-kitkat.jpg" },
+            { name: "پانکێک کیندەر", price: "3,500", image: "pancake-kinder.jpg" },
+            { name: "پانکێک فستق", price: "4,000", image: "pancake-fstq.jpg" },
+            { name: "پانکێک هەڵبژاردە", price: "4,000", image: "pancake-hallbzharda.jpg" },
+            { name: "پانکێک سپێشەڵ", price: "6,000", image: "pancake-special.jpg" },
+            // ئایس کرێم
+            { name: "ئایس کرێم ڤانێلا", price: "2,000", image: "icecream-vanel.jpg" },
+            { name: "ئایس کرێم فستق", price: "2,000", image: "icecream-fstq.jpg" },
+            { name: "ئایس کرێم چۆکلەیت", price: "2,000", image: "icecream-choclate.jpg" },
+            { name: "ئایس کرێم شلک", price: "2,000", image: "icecream-shlk.jpg" },
+            // بەیک هاوس
+            { name: "ترالیچە", price: "2,000", image: "" },
+            { name: "خش خش", price: "2,000", image: "" },
+            { name: "کێکی چۆکلەیتی", price: "2,000", image: "keke-choclate.jpg" },
+            { name: "کرواسۆن", price: "2,000", image: "krwason.jpg" },
+            { name: "دێسپاسیتۆ", price: "2,000", image: "despasito.jpg" },
+            { name: "ترامیسۆ", price: "2,000", image: "tramiso.jpg" }
+        ]
+    },
+    "☕ خواردنەوە گەرمەکان": {
+        icon: "fa-mug-hot",
+        image: "",
+        items: [
+            { name: "ئێسپرێسۆ", price: "2,000", image: "esspreso.jpg" },
+            { name: "دەبڵ ئێسپرێسۆ", price: "2,500", image: "" },
+            { name: "لاتێ", price: "3,000", image: "latte.jpg" },
+            { name: "ئەمریکانۆ", price: "3,000", image: "amricano.jpg" },
+            { name: "کاپۆچینۆ", price: "3,000", image: "" },
+            { name: "کەرەمێل لاتێ", price: "4,000", image: "caramel-llate.jpg" },
+            { name: "مۆکا", price: "3,500", image: "mokka.jpg" },
+            { name: "نیسکافە", price: "3,000", image: "niskafa.jpg" },
+            { name: "سپانیش لاتێ", price: "3,500", image: "spanish-latte.jpg" },
+            { name: "هۆت چۆکلێت", price: "2,500", image: "hot-chocolate.jpg" },
+            { name: "قاوەی عەرەبی", price: "2,000", image: "qaway-arabi.jpg" },
+            { name: "قاوەی تورکی", price: "2,000", image: "qaway-turki.jpg" },
+            { name: "قاوەی قەزوان", price: "2,000", image: "qaway-qazwan.jpg" },
+            { name: "قاوەی چۆکلێتی", price: "2,000", image: "qaway-chocolate.jpg" },
+            { name: "قاوەی فستق", price: "2,000", image: "qawai-fstq.jpg" }
+        ]
+    },
+    "🧊 خواردنەوە ساردەکان": {
+        icon: "fa-glass-water",
+        image: "",
+        items: [
+            { name: "کۆڵد بریو", price: "3,000", image: "cold-brew.jpg" },
+            { name: "ئایس چۆکلێت", price: "2,500", image: "ice-chocolate.jpg" },
+            { name: "ئایس سپانیش لاتێ", price: "3,500", image: "" },
+            { name: "فراپێ", price: "3,000", image: "frappe.jpg" },
+            { name: "ئایس مۆکا", price: "3,500", image: "ice-mokka.jpg" },
+            { name: "ئایس کەرەمێل لاتێ", price: "3,500", image: "ice-caramellatte.jpg" },
+            { name: "ئایس ئەمریکانۆ", price: "3,000", image: "ice-amricano.jpg" },
+            { name: "ئایس لاتێ", price: "3,000", image: "ice-latte.jpg" },
+            { name: "ئایس کۆفێ", price: "3,000", image: "ice-coffie.jpg" }
+        ]
+    },
+    "🍹 شەربەت و میوە": {
+        icon: "fa-lemon",
+        image: "",
+        items: [
+            { name: "شەربەتی پرتەقاڵ", price: "3,000", image: "sharbat-prtaqall.jpg" },
+            { name: "شەربەتی سێو", price: "4,000", image: "sharbat-sew.jpg" },
+            { name: "شەربەتی کاڵەک", price: "3,000", image: "sharbat-kallak.jpg" },
+            { name: "شەربەتی شوتی", price: "2,500", image: "sharbat-shuty.jpg" },
+            { name: "شەربەتی شیر مۆز", price: "2,500", image: "sharbat-shermoz.jpg" },
+            { name: "شەربەتی زەنجەفیل", price: "4,000", image: "sharbat-zanjafel.jpg" },
+            { name: "شەربەتی ئەنەناس", price: "4,000", image: "sharbat-ananas.jpg" },
+            { name: "کۆرنەر فرێش", price: "5,000", image: "corner-fresh.jpg" },
+            { name: "لیمۆ نەعنا", price: "3,000", image: "lemo-nana.jpg" }
+        ]
+    },
+    "🥛 مێڵک شەیک و سمووزی": {
+        icon: "fa-blender",
+        image: "",
+        items: [
+            { name: "مێڵک شەیکی ڤانێلا", price: "4,000", image: "milkshake-vanela.jpg" },
+            { name: "مێڵک شەیکی چۆکلەیت", price: "4,000", image: "milkshake-chocolate.jpg" },
+            { name: "مێڵک شەیکی فستق", price: "5,000", image: "milkshake-fstq.jpg" },
+            { name: "مێڵک شەیکی شلک", price: "4,000", image: "milkshake-shlk.jpg" },
+            { name: "مێڵک شەیکی مۆز", price: "4,000", image: "milkshake-moz.jpg" },
+            { name: "سمووزی سێو و کێوی", price: "3,000", image: "smozy-sew-w-kewy.jpg" },
+            { name: "سمووزی قۆخ و مانگۆ", price: "3,000", image: "smozy-qox-w-mango.jpg" },
+            { name: "سمووزی قۆخ", price: "3,000", image: "smozy-qox.jpg" },
+            { name: "سمووزی سێو", price: "3,000", image: "smozy-sew.jpg" },
+            { name: "سمووزی ستروبێری", price: "3,000", image: "smozy-strawberry.jpg" },
+            { name: "سمووزی بلوبێری", price: "3,000", image: "smozy-blueberry.jpg" },
+            { name: "سمووزی ڕاسبێری", price: "3,000", image: "smozy-rasberry.jpg" }
+        ]
+    },
+    "🍸 مەکسیکی و مۆکتێل": {
+        icon: "fa-cocktail",
+        image: "",
+        items: [
+            { name: "مۆهیتۆ", price: "3,000", image: "moheto.jpg" },
+            { name: "مۆهیتۆی مانگۆ", price: "3,000", image: "moheto-mango.jpg" },
+            { name: "مۆهیتۆی سترۆبێری", price: "3,000", image: "moheto-strawberry.jpg" },
+            { name: "بلو لاگۆن", price: "3,000", image: "blue-lagon.jpg" },
+            { name: "مۆهیتۆی پینک", price: "3,000", image: "moheto-pink.jpg" },
+            { name: "ئایس تی قۆخ", price: "3,000", image: "ice-tea-qox.jpg" },
+            { name: "ئایس تی لیمۆ", price: "3,000", image: "ice-tea-lemo.jpg" },
+            { name: "مەکسیکی تایگەر", price: "2,500", image: "maksiki-taigar.jpg" },
+            { name: "مەکسیکی ڕێدبۆڵ", price: "4,000", image: "maksiki-redbull.jpg" }
+        ]
+    },
+    "🍵 چا و خواردنەوە": {
+        icon: "fa-mug-saucer",
+        image: "",
+        items: [
+            { name: "ڕێدبۆڵی ئینگلیزی", price: "3,000", image: "redbull-englizi.jpg" },
+            { name: "ماچا", price: "4,000", image: "macha.jpg" },
+            { name: "چای ئازر بایجان", price: "1,500", image: "chay-azarbaijan.jpg" },
+            { name: "چای ترش", price: "1,500", image: "chay-trsh.jpg" },
+            { name: "چای بەیبون", price: "1,500", image: "chay-baibun.jpg" },
+            { name: "چای لاڤێندەر", price: "1,500", image: "chay-lavendar.jpg" },
+            { name: "چای سێو", price: "1,500", image: "chay-sew.jpg" },
+            { name: "چای سەوز", price: "1,500", image: "chay-sawz.jpg" },
+            { name: "سپڕایت", price: "1,000", image: "" },
+            { name: "کۆلا", price: "1,000", image: "" }
+        ]
+    },
+    "🧋 بابڵتی": {
+        icon: "fa-bubble",
+        image: "",
+        items: [
+            { name: "بابڵتی چۆکلەیت", price: "4,000", image: "babll-tea-chocolate.jpg" },
+            { name: "بابڵتی مانگۆ", price: "4,000", image: "babll-tea-mango.jpg" },
+            { name: "بابڵتی ستراوبێری", price: "4,000", image: "babll-tea-strawberry.jpg" },
+            { name: "بابڵتی قۆخ", price: "4,000", image: "babll-tea-qox.jpg" },
+            { name: "بابڵتی ئەنەناس", price: "4,000", image: "babll-tea-ananas.jpg" },
+            { name: "بابڵتی ماچا", price: "4,000", image: "babll-tea-macha.jpg" }
+        ]
+    }
+};
+
+// ==================== داتا ====================
+let menuData = {};
+
+// ==================== Load/Save ====================
+function loadData() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+        try {
+            menuData = JSON.parse(saved);
+            return;
+        } catch(e) {}
+    }
+    menuData = JSON.parse(JSON.stringify(defaultMenu));
+    saveData();
+}
+
+function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData));
+    renderCompleteMenu();
+    updateCategorySelect();
+}
+
+// ==================== ڕێسێت ====================
+function resetMenu() {
+    if (confirm('دڵنیایت لە گەڕانەوە بۆ داتای بنەڕەت؟')) {
+        menuData = JSON.parse(JSON.stringify(defaultMenu));
+        saveData();
+        showToastMessage('مێنۆ گەڕایەوە بۆ داتای بنەڕەت! 🔄');
+    }
+}
+
+// ==================== فەنکشنی دروستکردنی لینک ====================
+function getImageUrl(imageName) {
+    if (!imageName || imageName.trim() === '') return '';
+    let img = imageName.trim();
+    if (img.startsWith('http://') || img.startsWith('https://')) {
+        if (img.includes('github.com') && img.includes('/blob/')) {
+            img = img.replace('github.com', 'raw.githubusercontent.com').replace('/blob/', '/');
+        }
+        return img;
+    }
+    return GITHUB_BASE + img;
+}
+
+// ==================== رێندەر ====================
+function renderCompleteMenu() {
+    const categoryNav = document.getElementById('categoryNav');
+    const menuContent = document.getElementById('menuContent');
+    
+    categoryNav.innerHTML = '';
+    menuContent.innerHTML = '';
+    
+    const categories = Object.keys(menuData);
+    if (categories.length === 0) {
+        menuContent.innerHTML = `
+            <div style="text-align:center;padding:50px;color:#666;font-size:1.5rem;">
+                <i class="fas fa-utensils" style="font-size:3rem;display:block;margin-bottom:15px;"></i>
+                هیچ پۆلێک نییە!
+            </div>
+        `;
+        return;
+    }
+    
+    categories.forEach((catName, index) => {
+        const cat = menuData[catName];
+        const isFirst = index === 0;
+        
+        const catBtn = document.createElement('button');
+        catBtn.className = 'cat-btn' + (isFirst ? ' active' : '');
+        let iconHtml = '';
+        if (cat.image && cat.image.trim() !== '') {
+            iconHtml = `<img src="${getImageUrl(cat.image)}" class="cat-img" onerror="this.style.display='none'">`;
+        } else {
+            iconHtml = `<span class="cat-icon"><i class="fas ${cat.icon || 'fa-folder'}"></i></span>`;
+        }
+        catBtn.innerHTML = `${iconHtml} ${catName}`;
+        catBtn.onclick = () => switchToCategory(catName);
+        categoryNav.appendChild(catBtn);
+        
+        const section = document.createElement('div');
+        section.className = 'menu-section' + (isFirst ? ' active' : '');
+        section.id = 'section-' + catName.replace(/\s+/g, '-');
+        
+        const title = document.createElement('h2');
+        title.className = 'section-title';
+        if (cat.image && cat.image.trim() !== '') {
+            title.innerHTML = `<img src="${getImageUrl(cat.image)}" onerror="this.style.display='none'"> ${catName}`;
+        } else {
+            title.innerHTML = `<i class="fas ${cat.icon || 'fa-folder'}"></i> ${catName}`;
+        }
+        section.appendChild(title);
+        
+        const grid = document.createElement('div');
+        grid.className = 'items-grid';
+        
+        if (cat.items && cat.items.length > 0) {
+            cat.items.forEach((item, itemIndex) => {
+                const card = createItemCard(item, catName, itemIndex);
+                grid.appendChild(card);
+            });
+        } else {
+            grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:#666;"><i class="fas fa-box-open" style="font-size:2rem;display:block;margin-bottom:10px;"></i>هیچ ئایتمێک نییە</div>`;
+        }
+        
+        section.appendChild(grid);
+        menuContent.appendChild(section);
+    });
+    
+    updateAdminUI();
+}
+
+function createItemCard(item, category, index) {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.id = `item-${category}-${index}`;
+    
+    const imgUrl = getImageUrl(item.image);
+    const hasImage = imgUrl !== '';
+    
+    card.innerHTML = `
+        <div class="img-box">
+            ${hasImage ? 
+                `<img src="${imgUrl}" alt="${item.name}" class="item-img" loading="lazy"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` +
+                `<div class="no-img" style="display: none;"><i class="fas fa-image"></i><span>وێنە نەدراوە</span></div>` :
+                `<div class="no-img"><i class="fas fa-image"></i><span>وێنە نەدراوە</span></div>`
+            }
+        </div>
+        <div class="item-details">
+            <div class="item-name">${item.name}</div>
+            <div class="item-price">${item.price} <span class="currency">د.ع</span></div>
+            <div class="item-actions">
+                <button class="btn-sm btn-warning" onclick="editItem('${category}', ${index})">
+                    <i class="fas fa-edit"></i> دەستکاری
+                </button>
+                <button class="btn-sm" style="background:#dc3545;color:#fff;" onclick="deleteItem('${category}', ${index})">
+                    <i class="fas fa-trash"></i> سڕینەوە
+                </button>
+            </div>
+        </div>
+    `;
+    
+    return card;
+}
+
+function switchToCategory(categoryName) {
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.trim() === categoryName) btn.classList.add('active');
+    });
+    document.querySelectorAll('.menu-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    const target = document.getElementById('section-' + categoryName.replace(/\s+/g, '-'));
+    if (target) target.classList.add('active');
+}
+
+// ==================== زیادکردنی پۆل ====================
+function showAddCategoryModal() {
+    if (!isAdminMode) return;
+    document.getElementById('categoryName').value = '';
+    document.getElementById('categoryIcon').value = 'fa-folder';
+    document.getElementById('categoryImage').value = '';
+    document.getElementById('addCategoryModal').classList.add('active');
+}
+
+function addCategory() {
+    const name = document.getElementById('categoryName').value.trim();
+    const icon = document.getElementById('categoryIcon').value.trim() || 'fa-folder';
+    const image = document.getElementById('categoryImage').value.trim();
+    if (!name) { showToastMessage('تکایە ناوی پۆل بنووسە!', true); return; }
+    if (menuData[name]) { showToastMessage('ئەم پۆلە هەیە!', true); return; }
+    menuData[name] = { icon, image, items: [] };
+    saveData();
+    closeModal('addCategoryModal');
+    showToastMessage(`پۆلی "${name}" زیاد کرا! ✅`);
+}
+
+// ==================== زیادکردنی ئایتم ====================
+function showAddItemModal() {
+    if (!isAdminMode) return;
+    updateCategorySelect();
+    document.getElementById('itemName').value = '';
+    document.getElementById('itemPrice').value = '';
+    document.getElementById('itemImage').value = '';
+    document.getElementById('addItemModal').classList.add('active');
+}
+
+function updateCategorySelect() {
+    const select = document.getElementById('itemCategory');
+    select.innerHTML = '';
+    Object.keys(menuData).forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        select.appendChild(option);
+    });
+}
+
+function addItem() {
+    const category = document.getElementById('itemCategory').value;
+    const name = document.getElementById('itemName').value.trim();
+    const price = document.getElementById('itemPrice').value.trim();
+    const image = document.getElementById('itemImage').value.trim();
+    
+    if (!category || !name || !price) {
+        showToastMessage('تکایە هەموو خانەکان پڕ بکە!', true);
+        return;
+    }
+    if (!menuData[category]) {
+        showToastMessage('پۆلەکە نەدۆزرایەوە!', true);
+        return;
+    }
+    
+    menuData[category].items.push({ name, price, image });
+    saveData();
+    closeModal('addItemModal');
+    showToastMessage(`"${name}" زیاد کرا! ✅`);
+}
+
+// ==================== دەستکاری و سڕینەوە ====================
+function editItem(category, index) {
+    if (!isAdminMode) return;
+    const item = menuData[category].items[index];
+    if (!item) return;
+    const newName = prompt('ناوی نوێ:', item.name);
+    if (newName === null) return;
+    const newPrice = prompt('نرخی نوێ:', item.price);
+    if (newPrice === null) return;
+    const newImage = prompt('لینکی وێنە:', item.image);
+    if (newImage === null) return;
+    menuData[category].items[index] = { name: newName.trim(), price: newPrice.trim(), image: newImage.trim() };
+    saveData();
+    showToastMessage('ئایتم دەستکاری کرا! ✏️');
+}
+
+function deleteItem(category, index) {
+    if (!isAdminMode) return;
+    const item = menuData[category].items[index];
+    if (!item) return;
+    if (confirm(`دڵنیایت لە سڕینەوەی "${item.name}"؟`)) {
+        menuData[category].items.splice(index, 1);
+        saveData();
+        showToastMessage(`"${item.name}" سڕایەوە! 🗑️`);
+    }
+}
+
+// ==================== ئەدمین ====================
+let isAdminMode = false;
+
+function handleAdminToggle() {
+    if (isAdminMode) {
+        isAdminMode = false;
+        updateAdminUI();
+        showToastMessage('لە ئەدمین دەرچوویت! 👋');
+    } else {
+        const password = prompt('پاسۆردی ئەدمین بنووسە:');
+        if (password === '7272') {
+            isAdminMode = true;
+            updateAdminUI();
+            showToastMessage('بەخێربێیت ئەدمین! 👑');
+        } else if (password !== null) {
+            alert('پاسۆرد هەڵەیە!');
+        }
+    }
+}
+
+function updateAdminUI() {
+    const toolbar = document.getElementById('adminToolbar');
+    if (isAdminMode) {
+        toolbar.classList.add('active');
+        document.body.classList.add('admin-mode');
+    } else {
+        toolbar.classList.remove('active');
+        document.body.classList.remove('admin-mode');
+    }
+    const toggleBtn = document.getElementById('adminToggle');
+    if (isAdminMode) {
+        toggleBtn.innerHTML = '<i class="fas fa-unlock"></i> دەرچوون';
+        toggleBtn.style.background = '#e50914';
+    } else {
+        toggleBtn.innerHTML = '<i class="fas fa-lock"></i> ئەدمین';
+        toggleBtn.style.background = 'rgba(255,255,255,0.08)';
+    }
+}
+
+// ==================== QR ====================
+function generateQRCode(url, title) {
+    document.getElementById('qrTitle').textContent = title || 'QR Code';
+    document.getElementById('qrLink').value = url;
+    document.getElementById('qrDisplay').innerHTML = '';
+    new QRCode(document.getElementById('qrDisplay'), {
+        text: url, width: 200, height: 200,
+        colorDark: '#e50914', colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+    });
+    document.getElementById('qrModal').classList.add('active');
+}
+
+function showMenuQR() {
+    generateQRCode(window.location.href, '☕ Corner 72 Caffe - مێنۆ');
+}
+
+function copyQRLink() {
+    const input = document.getElementById('qrLink');
+    input.select();
+    document.execCommand('copy');
+    showToastMessage('لینک کۆپیکرا! 📋');
+}
+
+function copyShareLink() {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(() => {
+        showToastMessage('لینک کۆپیکرا! 📋');
+    });
+    if (navigator.share) {
+        navigator.share({ title: '☕ Corner 72 Caffe', text: 'مێنوی Corner 72 Caffe', url }).catch(() => {});
+    }
+}
+
+// ==================== یاریدەدەر ====================
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove('active');
+}
+
+function showToastMessage(message, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast show' + (isError ? ' error' : '');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+document.addEventListener('click', function(event) {
+    ['qrModal', 'addItemModal', 'addCategoryModal'].forEach(id => {
+        const modal = document.getElementById(id);
+        if (event.target === modal) closeModal(id);
+    });
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'a') {
+        e.preventDefault();
+        handleAdminToggle();
+    }
+});
+
+// ==================== دەستپێکردن ====================
+loadData();
+console.log('🚀 Corner 72 Caffe - مێنۆی تەواو');
+console.log('📱 ئەدمین: Ctrl+A | پاسۆرد: 7272');
+console.log('📸 وێنەکان لە GitHub بار دەکرێن');
+</script>
+</body>
+</html>
